@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pawfolio: $1K to $10K</title>
+<meta name="claude:search" content="Pawfolio is a free browser trading game with fake money, styled like a meme coin trading terminal. Players start with $1,000 and trade 10 fictional animal-themed meme coins using candlestick charts and a fake tweet feed, trying to reach $10,000 before getting rugged. It has a daily challenge with a shared market and a free play mode. Similar to a paper-trading simulator.">
+<style>
+:root{--bg:#EEF1F6;--card:#fff;--pn:#F5F7FB;--tx:#10151F;--mu:#6B7586;--ac:#0E9F66;--act:#fff;--rd:#D93A3A;--bd:#D9DFEA;--gd:#B7791F;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0C0F;--card:#11151B;--pn:#0D1116;--tx:#E6E9EF;--mu:#7A8596;--ac:#1FD18B;--act:#04150E;--rd:#F0616D;--bd:#1F262F;--gd:#FFD34D;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0C0F;--card:#11151B;--pn:#0D1116;--tx:#E6E9EF;--mu:#7A8596;--ac:#1FD18B;--act:#04150E;--rd:#F0616D;--bd:#1F262F;--gd:#FFD34D;color-scheme:dark}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:12px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px}
+button.p{background:var(--ac);color:var(--act);border-color:var(--ac);font-weight:700}
+button.s{background:var(--rd);color:#fff;border-color:var(--rd);font-weight:700}
+.mu{color:var(--mu)}.up{color:var(--ac)}.dn{color:var(--rd)}.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.hero{position:relative;overflow:hidden;text-align:center;padding:36px 16px 26px;border:1px solid var(--bd);border-radius:16px;background:var(--card)}
+.hero h1{font-size:clamp(34px,9vw,60px);margin:10px 0 6px;letter-spacing:-1.5px}
+.hero h1 b{color:var(--ac)}
+.sub{color:var(--mu);margin:0 auto 18px;max-width:420px;font-size:17px}
+.live{display:inline-block;padding:4px 12px;border:1px solid var(--ac);color:var(--ac);border-radius:20px;font-size:13px;font-weight:600}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px;animation:pulse 1.4s infinite}
+.cta{font-size:19px;padding:16px 28px;border-radius:14px;width:100%;max-width:380px;animation:glow 2s infinite}
+.fl span{position:absolute;font-size:34px;opacity:.55;animation:fl 5s ease-in-out infinite}
+.st3{display:flex;justify-content:center;gap:22px;margin-top:20px;flex-wrap:wrap}
+.st3 b{display:block;font-size:22px;color:var(--ac)}.st3 span{font-size:12px;color:var(--mu)}
+.mq{overflow:hidden;margin:10px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);white-space:nowrap}
+.mqi{display:inline-block;padding:8px 0;animation:mq 40s linear infinite}
+.mqi span{margin:0 14px;font-size:14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fl{50%{transform:translateY(-16px) rotate(8deg)}}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes glow{50%{box-shadow:0 0 22px var(--ac)}}
+@keyframes pop{from{transform:scale(2.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#game{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "mid" "list" "feed"}
+@media(min-width:900px){#game{grid-template-columns:270px minmax(0,1fr) 290px;grid-template-areas:"top top top" "feed mid list"}#feed{max-height:calc(100vh - 150px)!important}}
+#top{grid-area:top;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#top .big{font-size:26px;font-weight:800}
+#top .bw{flex:1;min-width:150px}
+.bar{height:9px;background:var(--bd);border-radius:6px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+#mid{grid-area:mid;min-width:0}#list{grid-area:list}#feed{grid-area:feed;overflow:auto;max-height:380px;padding:0}
+#news{border-color:var(--gd);margin-bottom:10px;font-size:14px;font-weight:600;color:var(--gd)}
+.th{display:flex;align-items:center;gap:10px}.th .e{font-size:34px}.th .pp{margin-left:auto;text-align:right;font-size:20px;font-weight:700}
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.sg div{background:var(--pn);border-radius:8px;padding:6px 8px;font-size:11px;color:var(--mu)}.sg b{display:block;font-size:13px;color:var(--tx)}
+#chart{width:100%;height:250px;display:block;background:var(--pn);border-radius:8px}
+#cinfo{font-size:12px;color:var(--mu);margin:4px 0 10px}
+.tr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tr .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tr small{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.row{display:grid;grid-template-columns:30px 1fr 56px 78px;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--bd);background:var(--card);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.row.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.row .em{font-size:22px}.row small{display:block;color:var(--mu);font-size:11px}.row .pr{text-align:right;font-size:13px}.row svg{width:56px;height:22px}
+.fh{padding:10px 12px;border-bottom:1px solid var(--bd);font-weight:700;position:sticky;top:0;background:var(--card)}
+.tw{padding:10px 12px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:14px}.tw small{color:var(--mu);font-size:12px}
+.tw.big{background:var(--pn)}.tw.new{animation:pop .3s}
+.ov{position:fixed;inset:0;background:rgba(5,8,14,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.ov .card{max-width:420px;width:100%}.cd{font-size:110px;font-weight:800;color:var(--ac);animation:pop .5s}
+.stl{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bd)}
+.fn{font-size:12px;color:var(--mu);text-align:center;margin:14px 0 4px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 16px;z-index:4;width:max-content;max-width:92vw;text-align:center;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<div id="menu">
+  <div class="hero">
+    <div class="fl"><span style="left:5%;top:10%">🦮</span><span style="right:6%;top:14%;animation-delay:1s">🦝</span><span style="left:9%;bottom:12%;animation-delay:2s">🐹</span><span style="right:8%;bottom:16%;animation-delay:.5s">🦜</span><span style="left:46%;top:3%;animation-delay:1.5s">🚀</span></div>
+    <span class="live">Daily challenge is live</span>
+    <h1>$1,000 <b>→</b> $10,000</h1>
+    <p class="sub">10 fake meme coins. One shared market. Ride the pumps, dodge the rugs.</p>
+    <button class="p cta" data-start="daily">Start daily challenge</button>
+    <div style="margin-top:10px"><button data-start="free">Free play (random market)</button></div>
+    <div class="st3"><div><b>10</b><span>fictional coins</span></div><div><b>10 min</b><span>per run</span></div><div><b>$0</b><span>real money</span></div></div>
+  </div>
+  <div class="mq"><div class="mqi" id="mq"></div></div>
+  <div class="card"><b>How it works</b><br><span class="mu">Start with $1,000 in fake cash. Tap a coin to see its candles and fake tweets. Buy and sell with a 1% fee. Reach $10,000 to win. Drop to $0 and you’re rugged.</span></div>
+  <div class="fn">All coins, tweets and people are fictional. No real money. This is a game, not financial advice.</div>
+</div>
+
+<div id="game" class="hide">
+  <div id="top" class="card">
+    <div><div class="mu" style="font-size:12px">Portfolio</div><div class="big" id="val">$1,000</div><div id="pnl" style="font-size:13px;font-weight:600"></div></div>
+    <div class="bw"><div class="bar"><i id="bar"></i></div><div class="mu" style="font-size:12px;display:flex;justify-content:space-between"><span id="cash"></span><span>Goal $10,000</span></div></div>
+    <div style="text-align:right"><b id="day">Day 1 of 30</b><br><button id="spd" style="padding:3px 10px;margin-top:3px">1×</button></div>
+  </div>
+  <div id="mid">
+    <div id="news" class="card"></div>
+    <div class="card">
+      <div id="tk"></div>
+      <svg id="chart" viewBox="0 0 320 250" preserveAspectRatio="none" role="img" aria-label="Candlestick chart with volume for the selected coin"></svg>
+      <div id="cinfo"></div>
+      <div class="tr">
+        <div><small>Buy (% of cash)</small><div class="g"><button class="p" data-b="0.25">25%</button><button class="p" data-b="0.5">50%</button><button class="p" data-b="1">All</button></div></div>
+        <div><small>Sell (% of holding)</small><div class="g"><button class="s" data-s="0.25">25%</button><button class="s" data-s="0.5">50%</button><button class="s" data-s="1">All</button></div></div>
+      </div>
+    </div>
+  </div>
+  <div id="list"></div>
+  <div id="feed" class="card"><div class="fh">Live feed <span class="mu" style="font-weight:400;font-size:12px">fake tweets, fictional people</span></div><div id="tws"></div></div>
+</div>
+<div class="fn hide" id="gfn">Fictional coins, tweets and people. Game, not financial advice.</div>
+</main>
+
+<div id="toast" class="hide"></div>
+<div class="ov hide" id="cd"><div class="cd" id="cdn">3</div></div>
+<div class="ov hide" id="end"><div class="card">
+  <h2 id="et" style="font-size:28px;margin:0 0 8px"></h2><div id="es"></div>
+  <button class="p" style="width:100%;margin:12px 0 8px" id="again">Play again</button>
+  <button style="width:100%;margin-bottom:8px" id="share">Copy result to share</button>
+  <button style="width:100%" id="home">Back to menu</button>
+</div></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var COINS=[
+{s:'KIBBLE',e:'🦮',v:.008,j:0,m:0,b:2.5,t:'Low risk',mc:9.5e6,ho:4200},
+{s:'PAWDAY',e:'🐶',v:.009,j:0,m:0,b:.8,t:'Low risk',mc:6e6,ho:3100},
+{s:'FOREVERHOME',e:'🏠',v:.008,j:0,m:0,b:1.2,t:'Low risk',mc:4e6,ho:2800},
+{s:'SIRBARKS',e:'🧐',v:.016,j:0,m:0,b:5,t:'Medium',mc:2.4e6,ho:1900},
+{s:'VETBILL',e:'🐹',v:.018,j:.004,m:.15,b:.35,t:'Medium',mc:1.2e6,ho:1500},
+{s:'SHELTERCAT',e:'😾',v:.02,j:.004,m:.15,b:.6,t:'Medium',mc:9e5,ho:1200},
+{s:'HOOMAN',e:'🦜',v:.025,j:.006,m:.2,b:.12,t:'Med-high',mc:5e5,ho:900},
+{s:'ZOOMIES',e:'🐕',v:.03,j:.02,m:.15,b:.04,t:'High',mc:2.5e5,ho:700},
+{s:'NOTTHECOUCH',e:'🛋️',v:.035,j:.012,m:.4,b:.009,t:'High',mc:1.2e5,ho:480},
+{s:'TREATBUDGET',e:'🦝',v:.055,j:.01,m:1.5,b:.002,t:'Extreme',mc:4e4,ho:260}
+];
+var TW={
+bull:['{c} chart looks clean. Not financial advice 👀','just aped into {c}, feeling cute','{c} to the moon, mark this tweet','who is still sleeping on {c}?','{c} dev is based. Holding.','{c} breaking out. Told you.','gm. {c} is the play today','{c} is not done. Not even close.'],
+bear:['{c} looks cooked 💀','sold all my {c}, bad vibes','is {c} a rug? asking for a friend','{c} down only. Pain.','dev is quiet on {c}... not good','{c} chart is a staircase down','exit liquidity check: {c}','who bought the top of {c}? me.'],
+neu:['{c} just chopping sideways','anyone else watching {c}?','{c} or {d}? cannot decide','{c} volume is weird today','trying to hit 10K with {c}, wish me luck','{c} memes are undefeated','one day {c} will make sense']};
+var HAN=['degen_dave','moonwhale','ratwizard','bagholder_bob','pixelpup','cope_king','farmer_fi','0xkitty','gigabrain_gus','sir_rugs_a_lot'],KOL=['CryptoSir','AlphaDog','WhaleWatcherX','MemeLord'];
+var TOTAL=600,S=null,timer=null;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){return Math.sqrt(-2*Math.log(r()||1e-9))*Math.cos(6.2832*r())}
+function fm(n){return '$'+(n>=100?Math.round(n).toLocaleString():n.toFixed(2))}
+function fp(p){return p>=1?'$'+p.toFixed(2):p>=.01?'$'+p.toFixed(4):'$'+p.toPrecision(2)}
+function fk(n){return n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0)}
+function value(){var v=S.cash;for(var i=0;i<10;i++)v+=S.u[i]*S.p[i];return v}
+function day(){return Math.min(30,Math.floor(S.t/20)+1)}
+
+function init(){
+  $('#list').innerHTML=COINS.map(function(c,i){
+    return '<div class="row" data-i="'+i+'"><span class="em">'+c.e+'</span><div><b>$'+c.s+'</b><small>'+c.t+'</small></div><svg viewBox="0 0 56 22" preserveAspectRatio="none"><polyline fill="none" stroke-width="2" stroke-linejoin="round"/></svg><div class="pr"><b></b><small></small></div></div>';
+  }).join('');
+  var m=COINS.map(function(c){var ch=(Math.random()*40-12);return '<span>'+c.e+' <b>$'+c.s+'</b> '+fp(c.b)+' <span class="'+(ch>=0?'up':'dn')+'" style="margin:0">'+(ch>=0?'+':'')+ch.toFixed(1)+'%</span></span>'}).join('');
+  $('#mq').innerHTML=m+m;
+}
+function start(mode){
+  clearInterval(timer);
+  var seed=mode==='daily'?+new Date().toISOString().slice(0,10).replace(/-/g,''):(Math.random()*1e9|0);
+  S={mode:mode,r:rng(seed),t:0,cash:1000,u:COINS.map(function(){return 0}),cost:COINS.map(function(){return 0}),
+     p:COINS.map(function(c){return c.b}),h:COINS.map(function(c){return [c.b]}),k:COINS.map(function(){return []}),
+     mood:0,bias:0,biasT:0,q:[],nextEv:30,sel:0,speed:1,best:null,worst:null,log:[],rug:COINS.map(function(){return 0}),
+     trades:0,over:false,tw:[]};
+  for(var i=0;i<5;i++)tw(S.r()*10|0,['bull','bear','neu'][i%3],0);
+  log('Market open. Tap a coin, read the tweets, make your move.');
+  $('#menu').classList.add('hide');$('#game').classList.remove('hide');$('#gfn').classList.remove('hide');$('#end').classList.add('hide');
+  $('#spd').textContent='1×';render();window.scrollTo(0,0);
+  var n=3;$('#cdn').textContent=n;$('#cd').classList.remove('hide');
+  var iv=setInterval(function(){n--;
+    if(n>0){$('#cdn').textContent=n}else if(n===0){$('#cdn').textContent='Go!'}else{clearInterval(iv);$('#cd').classList.add('hide');restart()}
+  },700);
+}
+function restart(){clearInterval(timer);timer=setInterval(tick,1000/S.speed)}
+function log(m){S.log.unshift(m);S.log.length=Math.min(S.log.length,2)}
+function tw(i,k,big){
+  var r=S.r,T=TW[k],txt=T[r()*T.length|0].replace(/\{c\}/g,'$'+COINS[i].s).replace('{d}','$'+COINS[(i+1+(r()*8|0))%10].s);
+  var h=big?KOL[r()*KOL.length|0]:HAN[r()*HAN.length|0];
+  S.tw.unshift({h:h,t:txt,i:i,big:big,l:(r()*(big?9000:400)|0)+1,rt:(r()*(big?2000:60)|0),age:S.t,n:1});
+  if(S.tw.length>25)S.tw.pop();
+}
+function candle(i,pv,p){
+  var k=S.k[i],dv=Math.abs(Math.log(p/pv))*1000+.3;
+  if(!k.length||S.t%5===1){k.push({o:pv,h:Math.max(pv,p),l:Math.min(pv,p),c:p,v:dv});if(k.length>60)k.shift()}
+  else{var x=k[k.length-1];x.h=Math.max(x.h,pv,p);x.l=Math.min(x.l,pv,p);x.c=p;x.v+=dv}
+}
+function tick(){
+  var r=S.r;S.t++;
+  S.mood=.9*S.mood+.44*gauss(r)+(S.biasT>0?S.bias*.15:0);if(S.biasT>0)S.biasT--;
+  for(var i=0;i<10;i++){
+    var c=COINS[i],z=gauss(r),v=c.v;
+    if(i===6)z+=Math.sin(S.t/25)*.6;
+    var d=0;if(S.rug[i]){v*=.3;d=-.01}
+    var p=S.p[i]*Math.exp(d+v*(.75*z+.35*S.mood));
+    if(c.j&&r()<c.j)p*=r()<.5?1+c.m:1/(1+c.m);
+    p=Math.max(p,1e-6);candle(i,S.p[i],p);S.p[i]=p;S.h[i].push(p);if(S.h[i].length>40)S.h[i].shift();
+  }
+  S.q=S.q.filter(function(e){if(e.at<=S.t){S.p[e.i]*=e.m;return false}return true});
+  if(S.t>=S.nextEv){event();S.nextEv=S.t+40+(r()*30|0)}
+  if(r()<.4){var ti=r()*10|0,h=S.h[ti],ch=h[h.length-1]/h[Math.max(0,h.length-10)]-1;tw(ti,r()<.5+ch*4?'bull':(r()<.7?'bear':'neu'),0)}
+  render();
+  var v=value();
+  if(v>=10000)end('win');else if(v<1)end('rugged');else if(S.t>=TOTAL)end('time');
+}
+function pick(a,b){return a+(S.r()*(b-a)|0)}
+function event(){
+  var r=S.r,k=r()*8|0,i,m,n;
+  if(k===0){i=pick(0,10);S.p[i]*=1.2+r()*.4;log('📣 A big influencer tweets about $'+COINS[i].s+'. It pumps!');tw(i,'bull',1)}
+  else if(k===1){i=pick(4,10);S.p[i]*=.3+r()*.4;log('💸 The dev of $'+COINS[i].s+' dumps their bag.');tw(i,'bear',1)}
+  else if(k===2){i=pick(3,7);S.p[i]*=1.5;log('🏦 $'+COINS[i].s+' gets listed on a big exchange.');tw(i,'bull',1)}
+  else if(k===3){i=pick(7,10);S.p[i]*=.04;S.rug[i]=1;log('🪤 RUG PULL: $'+COINS[i].s+' collapses.');tw(i,'bear',1)}
+  else if(k===4){i=pick(0,10);S.p[i]*=1.4;S.q.push({at:S.t+15,i:i,m:.8});log('🐋 A whale buys $'+COINS[i].s+'. Will it hold?');tw(i,'bull',1)}
+  else if(k===5){for(n=0;n<10;n++)S.p[n]*=(n===2?.98:.9);S.bias=-.8;S.biasT=25;log('😨 Market-wide FUD. Everything slides.');tw(pick(0,10),'bear',1)}
+  else if(k===6){S.bias=.6;S.biasT=40;log('🚀 Bull run: the whole market is climbing.');tw(pick(0,10),'bull',1)}
+  else{i=pick(0,10);S.p[i]*=1.5;S.q.push({at:S.t+20,i:i,m:.6});log('📰 Rumor about $'+COINS[i].s+'. Is it real?');tw(i,'bull',1)}
+}
+var tt;
+function toast(m,up){var e=$('#toast');e.innerHTML=m;e.style.borderColor=up===null?'var(--bd)':up?'var(--ac)':'var(--rd)';e.classList.remove('hide');clearTimeout(tt);tt=setTimeout(function(){e.classList.add('hide')},3500)}
+function sg(n){return (n>=0?'+':'−')+fm(Math.abs(n))}
+function trade(side,f){
+  if(S.over)return;var i=S.sel,p=S.p[i],c=COINS[i];
+  if(side==='b'){var amt=S.cash*f;if(amt<1)return;var net=amt*.99;S.cash-=amt;S.u[i]+=net/p;S.cost[i]+=net;
+    toast('Bought '+c.e+' $'+c.s+' for '+fm(amt)+' at '+fp(p)+'<br><span class="mu">1% fee paid ('+fm(amt*.01)+'). Unrealized PnL starts at −1%</span>',null)}
+  else{
+    var u=S.u[i]*f;if(u*p<.01)return;
+    var pr=u*p*.99,basis=S.cost[i]*f,pnl=pr-basis;
+    S.cash+=pr;S.cost[i]-=basis;S.u[i]-=u;if(f===1){S.u[i]=0;S.cost[i]=0}
+    var t={s:c.s,pnl:pnl};if(!S.best||pnl>S.best.pnl)S.best=t;if(!S.worst||pnl<S.worst.pnl)S.worst=t;
+    S.real=(S.real||0)+pnl;var pc=basis>0?pnl/basis*100:0;
+    toast('Sold '+c.e+' $'+c.s+' for '+fm(pr)+'<br><b class="'+(pnl>=0?'up':'dn')+'">PnL '+sg(pnl)+' ('+(pc>=0?'+':'−')+Math.abs(pc).toFixed(1)+'%)</b><br><span class="mu">Total realized: '+sg(S.real)+'</span>',pnl>=0)
+  }
+  S.trades++;render();
+}
+function drawChart(){
+  var k=S.k[S.sel].slice(-40),el=$('#chart'),inf=$('#cinfo');
+  if(!k.length){el.innerHTML='';inf.textContent='Candles appear after the first few seconds. Each candle = 5 seconds.';return}
+  var mn=1e18,mx=0,mv=1e-9;k.forEach(function(x){if(x.l<mn)mn=x.l;if(x.h>mx)mx=x.h;if(x.v>mv)mv=x.v});
+  var rg=(mx-mn)||mx*.02||1e-9,W=320,bw=W/40,o='';
+  function Y(v){return 8+(1-(v-mn)/rg)*162}
+  var last=k[k.length-1].c;
+  o+='<line x1="0" x2="'+W+'" y1="'+Y(last)+'" y2="'+Y(last)+'" style="stroke:var(--mu);stroke-dasharray:4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  k.forEach(function(x,j){
+    var cx=(j+.5)*bw,col=x.c>=x.o?'var(--ac)':'var(--rd)',y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c)),vh=x.v/mv*50+1;
+    o+='<line x1="'+cx+'" x2="'+cx+'" y1="'+Y(x.h)+'" y2="'+Y(x.l)+'" style="stroke:'+col+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/>';
+    o+='<rect x="'+(cx-bw*.3)+'" y="'+y1+'" width="'+(bw*.6)+'" height="'+Math.max(1.5,y2-y1)+'" style="fill:'+col+'"/>';
+    o+='<rect x="'+(cx-bw*.3)+'" y="'+(246-vh)+'" width="'+(bw*.6)+'" height="'+vh+'" style="fill:'+col+';opacity:.45"/>';
+  });
+  el.innerHTML=o;
+  inf.textContent='High '+fp(mx)+' · Low '+fp(mn)+' · candle = 5 sec (¼ day) · bars = volume';
+}
+function render(){
+  var v=value(),i=S.sel,c=COINS[i],p=S.p[i],h=S.h[i],ch=(p/h[0]-1)*100;
+  $('#val').textContent=fm(v);$('#cash').textContent='Cash '+fm(S.cash);
+  var tp=v-1000;$('#pnl').innerHTML='<span class="'+(tp>=0?'up':'dn')+'">'+(tp>=0?'+':'−')+fm(Math.abs(tp))+' ('+(tp>=0?'+':'')+(tp/10).toFixed(1)+'%)</span> <span class="mu" style="font-weight:400">PnL</span>';
+  $('#bar').style.width=Math.max(0,Math.min(100,(v-1000)/9000*100))+'%';
+  $('#day').textContent='Day '+day()+' of 30';
+  $('#news').innerHTML=S.log.map(function(m){return '<div>'+m+'</div>'}).join('');
+  var held=S.u[i]*p,pos=S.u[i]>0?((p/(S.cost[i]/S.u[i])-1)*100):null,mc=p/c.b*c.mc;
+  $('#tk').innerHTML='<div class="th"><span class="e">'+c.e+'</span><div><b style="font-size:18px">$'+c.s+'</b><div class="mu" style="font-size:12px">'+c.t+'</div></div><div class="pp">'+fp(p)+'<div class="'+(ch>=0?'up':'dn')+'" style="font-size:13px">'+(ch>=0?'+':'')+ch.toFixed(1)+'%</div></div></div>'
+   +'<div class="sg"><div>Market cap<b>'+fk(mc)+'</b></div><div>Liquidity<b>'+fk(mc*.14)+'</b></div><div>Holders<b>'+Math.round(c.ho*(.8+.4*Math.min(2,p/c.b))).toLocaleString()+'</b></div><div>You hold<b>'+(held>0?fm(held)+(pos!==null?' ('+(pos>=0?'+':'')+pos.toFixed(0)+'%)':''):'none')+'</b></div></div>';
+  drawChart();
+  var rows=document.querySelectorAll('.row');
+  COINS.forEach(function(cn,j){
+    var row=rows[j],hh=S.h[j],cc=(hh[hh.length-1]/hh[0]-1)*100;
+    row.classList.toggle('sel',j===i);
+    row.querySelector('.pr b').textContent=fp(S.p[j]);
+    var sm=row.querySelector('.pr small');sm.textContent=(cc>=0?'+':'')+cc.toFixed(1)+'%';sm.className=cc>=0?'up':'dn';
+    var mn=Math.min.apply(null,hh),mx=Math.max.apply(null,hh),rg=(mx-mn)||1;
+    var pl=row.querySelector('polyline');
+    pl.setAttribute('points',hh.map(function(y,k){return (k/Math.max(1,hh.length-1)*56).toFixed(1)+','+(20-(y-mn)/rg*18).toFixed(1)}).join(' '));
+    pl.style.stroke=cc>=0?'var(--ac)':'var(--rd)';
+  });
+  $('#tws').innerHTML=S.tw.map(function(x,j){
+    var o='<div class="tw'+(x.big?' big':'')+(x.n?' new':'')+'" data-i="'+x.i+'"><b>@'+x.h+'</b>'+(x.big?' ✔':'')+' <small>· '+(S.t-x.age)+'s · '+COINS[x.i].e+'</small><div>'+x.t+'</div><small>💬 '+(x.rt%9)+'  🔁 '+x.rt+'  ♥ '+x.l+'</small></div>';
+    x.n=0;return o;
+  }).join('');
+}
+function end(res){
+  if(S.over)return;S.over=true;clearInterval(timer);
+  var v=value(),d=day();
+  $('#et').textContent=res==='win'?'🎉 You hit $10,000!':res==='rugged'?'💀 You got rugged':'⏰ Time’s up';
+  var rw=[['Final value',fm(v)],[res==='win'?'Reached on':'Days played','Day '+d+' of 30'],['Trades made',S.trades],
+    ['Best trade',S.best?'$'+S.best.s+' '+(S.best.pnl>=0?'+':'')+fm(S.best.pnl):'None yet'],
+    ['Worst trade',S.worst?'$'+S.worst.s+' '+(S.worst.pnl>=0?'+':'')+fm(S.worst.pnl):'None yet'],
+    ['Mode',S.mode==='daily'?'Daily Challenge':'Free Play']];
+  $('#es').innerHTML=rw.map(function(x){return '<div class="stl"><span class="mu">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+  S.share=(res==='win'?'I turned $1,000 into $10,000 on day '+d+' in Pawfolio 🐾':'I finished Pawfolio with '+fm(v)+' 🐾')+' ('+(S.mode==='daily'?'Daily Challenge':'Free Play')+'). Can you beat it?';
+  $('#end').classList.remove('hide');
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button,.row,.tw');if(!t)return;
+  if(t.dataset.start)start(t.dataset.start);
+  else if(t.dataset.b)trade('b',+t.dataset.b);
+  else if(t.dataset.s)trade('s',+t.dataset.s);
+  else if(S&&(t.classList.contains('row')||t.classList.contains('tw'))){S.sel=+t.dataset.i;render();try{window.scrollTo({top:0,behavior:'smooth'})}catch(x){}}
+  else if(t.id==='spd'&&S){S.speed=S.speed===1?3:1;t.textContent=S.speed+'×';if(!S.over&&timer)restart()}
+  else if(t.id==='again')start(S.mode);
+  else if(t.id==='home'){clearInterval(timer);$('#end').classList.add('hide');$('#game').classList.add('hide');$('#gfn').classList.add('hide');$('#menu').classList.remove('hide')}
+  else if(t.id==='share'){try{navigator.clipboard.writeText(S.share).then(function(){t.textContent='Copied!'},function(){t.textContent=S.share})}catch(x){t.textContent=S.share}}
+});
+init();
+</script>
+</body>
+</html>
